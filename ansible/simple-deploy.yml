@@ -1,0 +1,18 @@
+---
+- name: Simple Docker Compose Deployment
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Run Docker Compose
+      command: docker-compose up -d --build
+      args:
+        chdir: /mnt/c/Users/NIHARIKA/online-exam-portal
+
+    - name: Wait for service
+      wait_for:
+        port: 5000
+        timeout: 30
+
+    - name: Show deployment info
+      debug:
+        msg: "Application deployed! Access at http://localhost:5000"

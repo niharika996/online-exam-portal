@@ -1,0 +1,36 @@
+---
+- name: Deploy Online Exam Portal
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Stop existing containers
+      shell: |
+        cd /mnt/c/Users/NIHARIKA/online-exam-portal
+        docker-compose down
+      ignore_errors: yes
+
+    - name: Build and start application
+      shell: |
+        cd /mnt/c/Users/NIHARIKA/online-exam-portal
+        docker-compose up --build -d
+
+    - name: Wait for application to start
+      wait_for:
+        port: 5000
+        timeout: 30
+
+    - name: Verify application health
+      shell: curl -s http://localhost:5000/health
+      register: health_check
+
+    - name: Display health status
+      debug:
+        var: health_check.stdout
+
+    - name: Show deployment success
+      debug:
+        msg: |
+          ✅ Online Exam Portal Deployed Successfully!
+          🌐 Access: http://localhost:5000
+          🔑 Login: student / password123
+          📊 Health: {{ health_check.stdout }}
